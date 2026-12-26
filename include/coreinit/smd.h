@@ -234,6 +234,16 @@ WUT_CHECK_OFFSET(SmdSimpleBufPool, 0x50, elementsIn);
 WUT_CHECK_OFFSET(SmdSimpleBufPool, 0x54, freeErrorCount);
 WUT_CHECK_SIZE(SmdSimpleBufPool, 0x80);
 
+/**
+ * Create and initialize an SMD
+ * \param buf buffer for the SMD to be allocated from
+ * \param bufSize size of buf
+ * \param messageCount maximum number of messages the SMD can hold in one direction,
+ * each message in buf has a size equal to sizeof(SmdElement)
+ * \param name id of the SMD
+ * \param lockType type of locking mechanism the SMD uses
+ * \return a new SMD on success, or NULL on failure
+ */
 SmdPpc *
 smdPpcInit(void *buf,
            uint32_t bufSize,
@@ -241,40 +251,123 @@ smdPpcInit(void *buf,
            const char *name,
            SmdLockType lockType);
 
-int32_t
-smdPpcGetCtrlTableVectors(SmdPpc *smd,
+/**
+ * Get an SMD's control table and buffers
+ * \param smd target SMD
+ * \param outVectors result
+ * \return SMD_SUCCESS - on success
+ * \return SMD_ERROR_INVALID_STATE - smd is not initialized, opened or closed
+ * \return SMD_ERROR_INVALID_SMD - SMD is not valid
+ */
+SmdError
+smdPpcGetCtrlTableVectors(const SmdPpc *smd,
                           SmdPpcCtrlTableVectors *outVectors);
 
-int32_t
+/**
+ * Open the SMD
+ * \param smd target SMD
+ * \return SMD_SUCCESS - on success
+ * \return SMD_ERROR_INVALID_STATE - in invalid state
+ * \return SMD_ERROR_INVALID_SMD - SMD is not valid
+ * \see smdPpcClose
+ */
+SmdError
 smdPpcOpen(SmdPpc *smd);
 
-int32_t
+/**
+ * Close the SMD
+ * \param smd target SMD
+ * \return SMD_SUCCESS - on success
+ * \return SMD_ERROR_INVALID_STATE - in invalid state
+ * \return SMD_ERROR_INVALID_SMD - SMD is not valid
+ * \see smdPpcOpen
+ */
+SmdError
 smdPpcClose(SmdPpc *smd);
 
-int32_t
+/**
+ * Get the state of the SMD interfaces
+ * \param smd target SMD
+ * \param [out] outPpcState state of the smdPpc
+ * \param [out] outIopState state of the associated smdIop
+ * \return SMD_SUCCESS - successfully got state
+ * \return SMD_ERROR_INVALID_STATE - in invalid state
+ * \return SMD_ERROR_INVALID_SMD - SMD is not valid
+ */
+SmdError
 smdPpcGetInterfaceState(SmdPpc *smd,
                         SmdInterfaceState *outPpcState,
                         SmdInterfaceState *outIopState);
 
-int32_t
+/**
+ * Receive one message from the IOP via SMD queue
+ * \param smd target SMD
+ * \param [out] data received data
+ * \return SMD_SUCCESS - successfully received one message
+ * \return SMD_ERROR_NOT_OPEN - SMD is not open
+ * \return SMD_ERROR_EMPTY - SMD queue is empty
+ * \return SMD_ERROR_INVALID_SMD - SMD is not valid
+ * \return SMD_ERROR_INVALID_VECTORS - received vector spec with invalid vector count
+ */
+SmdError
 smdPpcReceive(SmdPpc *smd,
               SmdReceiveData *data);
 
-int32_t
+/**
+ * Send one message to the IOP via SMD queue
+ * \param smd target SMD
+ * \param messageBuf buffer of message to send
+ * \param messageSize number of bytes in the message
+ * \return SMD_SUCCESS - successfully sent one message
+ * \return SMD_ERROR_NOT_OPEN - SMD is not open
+ * \return SMD_ERROR_FULL - SMD queue is full
+ * \return SMD_ERROR_INVALID_SMD - SMD is not valid
+ * \return SMD_ERROR_MSG_TOO_LARGE - message is more than 0x80 bytes
+ */
+SmdError
 smdPpcSendMessage(SmdPpc *smd,
-                  void *message,
+                  const void *messageBuf,
                   uint32_t messageSize);
 
-int32_t
+/**
+ * Send vector specs to the IOP via SMD queue
+ * \param smd target SMD
+ * \param command
+ * \param specs array of vector specs
+ * \param specsCount number of vector specs
+ * \return SMD_SUCCESS - successfully sent all vector specs
+ * \return SMD_ERROR_NOT_OPEN - SMD is not open
+ * \return SMD_ERROR_FULL - SMD queue is full
+ * \return SMD_ERROR_INVALID_SMD - SMD is not valid
+ * \return SMD_INVALID_VECTORS - tried to send more than 4 vector specs
+ */
+SmdError
 smdPpcSendVectorSpec(SmdPpc *smd,
                      uint32_t command,
-                     SmdVectorSpec *specs,
+                     const SmdVectorSpec *specs,
                      int32_t specsCount);
 
-int32_t
+/**
+ * Send a vector to the IOP via SMD queue
+ * \param smd target SMD
+ * \param vector
+ * \return SMD_SUCCESS - successfully sent one vector
+ * \return SMD_ERROR_NOT_OPEN - SMD is not open
+ * \return SMD_ERROR_FULL - SMD queue is full
+ * \return SMD_ERROR_INVALID_SMD - SMD is not valid
+ */
+SmdError
 smdPpcSendVector(SmdPpc *smd,
                  SmdVector *vector);
-
+/**
+ * Create a simple buffer pool
+ * \param poolData buffer to allocate from
+ * \param poolDataSize size of the poolData buffer
+ * \param allocSize size of each allocation
+ * \param allocCount maximum number of allocations
+ * \param lockType type of locking mechanism the pool uses
+ * \return a new pool on success, or NULL on failure
+ */
 SmdSimpleBufPool *
 smdSimpleBufPoolCreate(void *poolData,
                        uint32_t poolDataSize,
@@ -282,15 +375,40 @@ smdSimpleBufPoolCreate(void *poolData,
                        uint32_t allocCount,
                        SmdLockType lockType);
 
-int32_t
+/**
+ * Allocate from an SmdSimpleBufPool
+ * \param pool target pool
+ * \param [out] outAlloc pointer to allocation
+ * \return SMD_SUCCESS - successfully allocated
+ * \return SMD_ERROR_INVALID_BUF - buf pool is not valid
+ * \return SMD_ERROR_ALLOC_FAILED - allocation failed
+ */
+SmdError
 smdSimpleBufAlloc(SmdSimpleBufPool *pool,
                   void **outAlloc);
 
-int32_t
+/**
+ * Allocate from an SmdSimpleBufPool
+ * \param pool target pool
+ * \param alloc pointer to allocation
+ * \return SMD_SUCCESS - successfully allocated
+ * \return SMD_ERROR_INVALID_BUF - buf pool is not valid
+ * \return SMD_ERROR_ALREADY_FREE - allocation failed
+ */
+SmdError
 smdSimpleBufFree(SmdSimpleBufPool *pool,
                  void *alloc);
 
-int32_t
+/**
+ * Get alloc and free statistics
+ * \param pool target pool
+ * \param [out] allocCount number of allocations
+ * \param [out] freeErrorCount number of failed frees
+ * \return SMD_SUCCESS - successfully allocated
+ * \return SMD_ERROR_INVALID_BUF - buf pool is not valid
+ * \return SMD_ERROR_ALREADY_FREE - allocation failed
+ */
+SmdError
 smdSimpleBufGetStatistics(SmdSimpleBufPool *pool,
                           uint32_t *allocCount,
                           uint32_t *freeErrorCount);
