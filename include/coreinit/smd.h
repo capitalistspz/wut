@@ -24,6 +24,23 @@ typedef struct SmdPpcCtrlTableVectors SmdPpcCtrlTableVectors;
 typedef struct SmdPpc SmdPpc;
 typedef struct SmdSimpleBufPool SmdSimpleBufPool;
 
+typedef enum SmdError
+{
+   SMD_SUCCESS                 = 0,
+   SMD_ERROR_NOT_OPEN          = -786446,
+   SMD_ERROR_INVALID_STATE     = -786445,
+   SMD_ERROR_ALREADY_FREE      = -786443,
+   SMD_ERROR_ALLOC_FAILED      = -786442,
+   SMD_ERROR_INVALID_BUF       = -786441,
+   SMD_ERROR_INVALID_ARG       = -786439,
+   SMD_ERROR_EMPTY             = -786437,
+   SMD_ERROR_FULL              = -786436,
+   SMD_ERROR_INVALID_SMD       = -786435,
+   SMD_ERROR_INVALID_VECTORS   = -786434,
+   SMD_ERROR_TOO_LARGE         = -786433,
+   SMD_ERROR_INVALID_ELEM_TYPE = -786432,
+} SmdError;
+
 typedef enum SmdLockType
 {
    //! Locking is done with a mutex
@@ -44,6 +61,7 @@ typedef enum SmdPpcState
 
 typedef enum SmdInterfaceState
 {
+   SMD_INTERFACE_INITIALIZED  = 0x1111,
    SMD_INTERFACE_STATE_OPENED = 0x2222,
    SMD_INTERFACE_STATE_CLOSED = 0x3333,
 } SmdInterfaceState;
