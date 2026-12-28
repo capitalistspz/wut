@@ -350,7 +350,7 @@ smdPpcSendVectorSpec(SmdPpc *smd,
 /**
  * Send a vector to the IOP via SMD queue
  * \param smd target SMD
- * \param vector
+ * \param vector vector to send
  * \return SMD_SUCCESS - successfully sent one vector
  * \return SMD_ERROR_NOT_OPEN - SMD is not open
  * \return SMD_ERROR_FULL - SMD queue is full
@@ -382,6 +382,7 @@ smdSimpleBufPoolCreate(void *poolData,
  * \return SMD_SUCCESS - successfully allocated
  * \return SMD_ERROR_INVALID_BUF - buf pool is not valid
  * \return SMD_ERROR_ALLOC_FAILED - allocation failed
+ * \note Allocation is at least the size specified in smdSimpleBufPoolCreate
  */
 SmdError
 smdSimpleBufAlloc(SmdSimpleBufPool *pool,
