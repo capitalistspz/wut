@@ -358,7 +358,7 @@ smdPpcSendVectorSpec(SmdPpc *smd,
  */
 SmdError
 smdPpcSendVector(SmdPpc *smd,
-                 SmdVector *vector);
+                 const SmdVector *vector);
 /**
  * Create a simple buffer pool
  * \param poolData buffer to allocate from
