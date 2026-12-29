@@ -154,14 +154,14 @@ struct SmdCtrlTable
    char name[0x10];
    uint32_t reusedCount;
    WUT_PADDING_BYTES(0x6C);
-   SmdInterface iopInterface;
+   SmdInterface iosInterface;
    WUT_PADDING_BYTES(0x40);
    SmdInterface ppcInterface;
    WUT_PADDING_BYTES(0x40);
 };
 WUT_CHECK_OFFSET(SmdCtrlTable, 0x000, name);
 WUT_CHECK_OFFSET(SmdCtrlTable, 0x010, reusedCount);
-WUT_CHECK_OFFSET(SmdCtrlTable, 0x080, iopInterface);
+WUT_CHECK_OFFSET(SmdCtrlTable, 0x080, iosInterface);
 WUT_CHECK_OFFSET(SmdCtrlTable, 0x340, ppcInterface);
 WUT_CHECK_SIZE(SmdCtrlTable, 0x600);
 
@@ -289,7 +289,7 @@ smdPpcClose(SmdPpc *smd);
  * Get the state of the SMD interfaces
  * \param smd target SMD
  * \param [out] outPpcState state of the smdPpc
- * \param [out] outIopState state of the associated smdIop
+ * \param [out] outIosState state of the associated smdIos
  * \return SMD_SUCCESS - successfully got state
  * \return SMD_ERROR_INVALID_STATE - in invalid state
  * \return SMD_ERROR_INVALID_SMD - SMD is not valid
@@ -297,10 +297,10 @@ smdPpcClose(SmdPpc *smd);
 SmdError
 smdPpcGetInterfaceState(SmdPpc *smd,
                         SmdInterfaceState *outPpcState,
-                        SmdInterfaceState *outIopState);
+                        SmdInterfaceState *outIosState);
 
 /**
- * Receive one message from the IOP via SMD queue
+ * Receive one message from the IOS via SMD queue
  * \param smd target SMD
  * \param [out] data received data
  * \return SMD_SUCCESS - successfully received one message
@@ -314,7 +314,7 @@ smdPpcReceive(SmdPpc *smd,
               SmdReceiveData *data);
 
 /**
- * Send one message to the IOP via SMD queue
+ * Send one message to the IOS via SMD queue
  * \param smd target SMD
  * \param messageBuf buffer of message to send
  * \param messageSize number of bytes in the message
@@ -330,7 +330,7 @@ smdPpcSendMessage(SmdPpc *smd,
                   uint32_t messageSize);
 
 /**
- * Send vector specs to the IOP via SMD queue
+ * Send vector specs to the IOS via SMD queue
  * \param smd target SMD
  * \param command
  * \param specs array of vector specs
@@ -348,7 +348,7 @@ smdPpcSendVectorSpec(SmdPpc *smd,
                      int32_t specsCount);
 
 /**
- * Send a vector to the IOP via SMD queue
+ * Send a vector to the IOS via SMD queue
  * \param smd target SMD
  * \param vector vector to send
  * \return SMD_SUCCESS - successfully sent one vector
