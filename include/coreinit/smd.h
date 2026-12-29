@@ -307,7 +307,7 @@ smdPpcGetInterfaceState(SmdPpc *smd,
  * \return SMD_ERROR_NOT_OPEN - SMD is not open
  * \return SMD_ERROR_EMPTY - SMD queue is empty
  * \return SMD_ERROR_INVALID_SMD - SMD is not valid
- * \return SMD_ERROR_INVALID_VECTORS - received vector spec with invalid vector count
+ * \return SMD_ERROR_INVALID_VECTORS - received vector with invalid vector spec count
  */
 SmdError
 smdPpcReceive(SmdPpc *smd,
