@@ -339,7 +339,7 @@ smdPpcSendMessage(SmdPpc *smd,
  * \return SMD_ERROR_NOT_OPEN - SMD is not open
  * \return SMD_ERROR_FULL - SMD queue is full
  * \return SMD_ERROR_INVALID_SMD - SMD is not valid
- * \return SMD_INVALID_VECTORS - tried to send more than 4 vector specs
+ * \return SMD_ERROR_INVALID_VECTORS - tried to send more than 4 vector specs
  */
 SmdError
 smdPpcSendVectorSpec(SmdPpc *smd,
